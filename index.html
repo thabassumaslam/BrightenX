@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIGHTENX</title>
+    <link rel="icon" href="icon.ico" type="image/x-icon">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
+        rel="stylesheet">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #080A11;
+            color: #ffffff;
+            overflow-x: hidden;
+            overflow-y: hidden;
+            /* Prevent scrolling during loader */
+        }
+
+        /* =========================================
+           1. LOADER STYLES
+           ========================================= */
+        #loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 9999;
+            transition: opacity 1.5s ease-in-out;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .logo-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            pointer-events: auto;
+            cursor: pointer;
+            margin-left: -20px;
+        }
+
+        .brand-text {
+            font-family: 'Montserrat', sans-serif;
+            color: #ffffff;
+            font-size: clamp(3rem, 6vw, 7rem);
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -2px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 1.5s ease-out, transform 1.5s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.4s ease;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0);
+        }
+
+        #x-target {
+            width: clamp(3rem, 6vw, 7rem);
+            height: clamp(3rem, 6vw, 7rem);
+        }
+
+        .brand-text.glow-active {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.9), 0 0 50px rgba(255, 50, 50, 0.8);
+        }
+
+        /* =========================================
+           2. MAIN WEBSITE - TEXT BLUR REVEAL
+           ========================================= */
+        #main-content {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* The initial blurred state for elements */
+        .reveal-item {
+            opacity: 0;
+            filter: blur(15px);
+            transform: translateY(15px);
+            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transition-delay: var(--delay, 0s);
+        }
+
+        /* The clear state applied via JS */
+        #main-content.revealed .reveal-item {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+
+        /* =========================================
+           3. MAIN HERO STYLES
+           ========================================= */
+        .app-container {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-bg-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .hero-bg-wrapper img,
+        .hero-bg-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 1;
+        }
+
+        /* The Bottom Gradient Fade into Black */
+        .hero-bottom-gradient {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(to bottom, transparent 0%, #080A11 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .header-wrapper {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            padding-top: 20px;
+            z-index: 20;
+            position: relative;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 40px;
+            padding: 10px 20px;
+            width: 100%;
+            max-width: 900px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: #ffffff;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            color: #A0AAB2;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .btn-signup {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.3s ease;
+        }
+
+        .btn-signup:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .hero-section {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            margin-top: 10vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* --- ENHANCED RED DOT GLOW --- */
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 6px #FF3B3B, 0 0 12px #FF3B3B, 0 0 18px rgba(255, 59, 59, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 12px #FF3B3B, 0 0 24px #FF3B3B, 0 0 36px rgba(255, 59, 59, 0.9);
+            }
+
+            100% {
+                box-shadow: 0 0 6px #FF3B3B, 0 0 12px #FF3B3B, 0 0 18px rgba(255, 59, 59, 0.6);
+            }
+        }
+
+        .glowing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ff5252;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px 4px rgba(255, 59, 59, 0.8);
+            animation: pulse-glow 2s infinite ease-in-out;
+            margin-right: 8px;
+        }
+
+        /* --- ENHANCED GLASS HOVER ON BADGE --- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            /* slightly darker base */
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            padding: 10px 24px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #E5E7EB;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .badge:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px) scale(1.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .hero-section h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 84px;
+            line-height: 1.05;
+            font-weight: 500;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .hero-section h1 i {
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .hero-section p {
+            font-size: 18px;
+            color: #D1D5DB;
+            line-height: 1.6;
+            max-width: 650px;
+            margin: 0 auto 40px auto;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+            letter-spacing: -0.2px;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 60px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(15deg, #E60000, #FF3B3B, #FF9933, #FFD84D, #FF9933, #FF3B3B, #E60000) no-repeat;
+            background-size: 300%;
+            background-position: left center;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 16px 32px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 500;
+            box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(230, 0, 0, 0.2);
+            transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 1px 1px 2px rgba(230, 0, 0, 0.5);
+        }
+
+        .btn-primary:hover {
+            background-size: 320%;
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(230, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 16px 32px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.2s ease, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* =========================================
+           4. PERFECT LOGO MARQUEE (BELOW GIF)
+           ========================================= */
+        .logos-section {
+            background-color: #080A11;
+            /* Matches body background */
+            width: 100%;
+            padding: 60px 0 100px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .marquee-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            overflow: hidden;
+            display: flex;
+            /* Creates a smooth fade out on the left and right edges */
+            -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        }
+
+        .marquee-track {
+            display: flex;
+            align-items: center;
+            gap: 120px;
+            /* Space between logos */
+            padding-right: 120px;
+            /* Crucial for gapless loop */
+            animation: scroll-marquee 12s linear infinite;
+            will-change: transform;
+        }
+
+        .marquee-track img {
+            height: 80px;
+            width: auto;
+            max-width: 250px;
+            opacity: 0.5;
+            filter: grayscale(100%);
+            transition: all 0.3s ease;
+            object-fit: contain;
+            cursor: pointer;
+        }
+
+        .marquee-track img[src="L2.png"] {
+            height: 120px;
+            transform: scale(1.1);
+        }
+
+        .marquee-track img:hover {
+            opacity: 1;
+            filter: grayscale(0%);
+            transform: scale(1.05);
+        }
+
+        /* The trick to a perfect infinite scroll */
+        @keyframes scroll-marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        /* =========================================
+           5. FOOTER STYLES
+           ========================================= */
+        .site-footer {
+            background-color: #05060A;
+            /* Slightly darker than body */
+            padding: 80px 20px 40px;
+            position: relative;
+            overflow: hidden;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 5;
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-brand {
+            max-width: 300px;
+        }
+
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 24px;
+        }
+
+        .footer-logo span {
+            color: #FF1111;
+        }
+
+        .social-icons-container {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .social-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #ffffff;
+            transition: background 0.3s ease;
+        }
+
+        .social-icon:nth-child(1):hover {
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+        }
+
+        /* Instagram */
+        .social-icon:nth-child(2):hover {
+            background: #FF0000;
+        }
+
+        /* Youtube */
+        .social-icon:nth-child(3):hover {
+            background: #0077b5;
+        }
+
+        /* LinkedIn */
+        .social-icon:nth-child(4):hover {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* X */
+
+        .social-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        .footer-copyright {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-links-container {
+            display: flex;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+
+        .footer-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-column-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .footer-column a {
+            font-family: 'Inter', sans-serif;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-column a:hover {
+            color: #ffffff;
+        }
+
+        .footer-bottom-text-wrapper {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-top: 40px;
+        }
+
+        .footer-bottom-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(5rem, 15vw, 25rem);
+            font-weight: 800;
+            white-space: nowrap;
+            line-height: 0.75;
+            z-index: 1;
+            pointer-events: none;
+            user-select: none;
+            /* Re-applying high-end metallic look */
+            background: linear-gradient(180deg, #ffffff 0%, #d4d4d4 45%, #8a8a8a 50%, #4a4a4a 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.8));
+            opacity: 0.8;
+            letter-spacing: -2px;
+        }
+
+        .footer-bottom-text span {
+            background: linear-gradient(180deg, #ff4d4d 0%, #b30000 45%, #7a0000 50%, #4a0000 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* =========================================
+           6. RESPONSIVE DESIGN
+           ========================================= */
+        /* Content Sections Styling */
+        .page-content-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            margin: 100px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 120px;
+        }
+
+        .content-section-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .content-section-panel.reversed {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .content-section-panel.reversed .text-block {
+            order: 2;
+        }
+
+        .content-section-panel.reversed .image-block {
+            order: 1;
+        }
+
+        .image-block {
+            position: relative;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .image-block img {
+            width: 100%;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .content-section-panel:hover .image-block img {
+            transform: scale(1.05);
+        }
+
+        .text-block h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 56px;
+            margin-bottom: 24px;
+            color: #ffffff;
+        }
+
+        .text-block p {
+            font-size: 19px;
+            color: #A0AAB2;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 900px) {
+            .content-section-panel {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 40px;
+            }
+
+            .content-section-panel.reversed .text-block {
+                order: 1;
+            }
+
+            .content-section-panel.reversed .image-block {
+                order: 2;
+            }
+
+            .hero-section h1 {
+                font-size: 48px;
+            }
+
+            .hero-section p {
+                font-size: 16px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .cta-group {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .cta-group a {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 50px;
+            }
+
+            .footer-links-container {
+                gap: 40px;
+                justify-content: center;
+                text-align: center;
+                width: 100%;
+            }
+
+            .social-icons-container {
+                justify-content: center;
+            }
+
+            .footer-brand {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* =========================================
+           7. BENTO GRID SECTION (GlassFlow Style)
+           ========================================= */
+        .bento-section {
+            width: 100%;
+            padding: 80px 20px 100px;
+            background: #080A11;
+            position: relative;
+            z-index: 10;
+        }
+
+        .bento-header {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        .bento-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 16px;
+            border-radius: 30px;
+        }
+
+        .bento-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #FF3B3B;
+            box-shadow: 0 0 8px #FF3B3B;
+            animation: pulse-glow 2s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        .bento-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 5vw, 64px);
+            font-weight: 500;
+            color: #ffffff;
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+
+        .bento-title em {
+            font-style: italic;
+            background: linear-gradient(90deg, #FF3B3B, #FFD84D);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- NEW BENTO GRID LAYOUT --- */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 0.8fr 0.6fr;
+            grid-auto-rows: 110px;
+            gap: 1.25rem;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Base Card Styling */
+        .bento-card {
+            position: relative;
+            background: linear-gradient(145deg, rgba(20, 5, 5, 0.8) 0%, rgba(8, 2, 2, 0.95) 100%);
+            border: 1px solid rgba(230, 57, 70, 0.15);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Ultra-fine Noise Texture Overlay */
+        .bento-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.1;
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            z-index: 20;
+        }
+
+        /* Hover Effects */
+        .bento-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(230, 57, 70, 0.4);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(230, 57, 70, 0.3);
+        }
+
+        /* Specific Grid Placements */
+        .card-top-left {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+        }
+
+        .card-alerts {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+        }
+
+        .card-expertise {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .card-customers {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .card-team {
+            grid-column: 1;
+            grid-row: 3 / span 3;
+        }
+
+        .card-hero {
+            grid-column: 2 / span 2;
+            grid-row: 3 / span 3;
+        }
+
+        .card-analytics {
+            grid-column: 4;
+            grid-row: 1 / span 5;
+        }
+
+        /* Typography */
+        .bento-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 500;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.8);
+        }
+
+        .bento-card h2 i {
+            font-style: italic;
+            font-weight: 600;
+            color: #e63946;
+            text-shadow: 0 0 15px rgba(230, 57, 70, 0.6), 0 4px 20px rgba(0, 0, 0, 0.9);
+            padding-right: 4px;
+        }
+
+        .bento-card p {
+            font-size: 0.95rem;
+            color: #d8caca;
+            line-height: 1.5;
+            font-weight: 400;
+            margin-top: 0.5rem;
+            max-width: 90%;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Text Container */
+        .text-container {
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Pill Card Typography */
+        .pill-card {
+            border-radius: 100px;
+            padding: 1rem 2rem;
+            justify-content: center;
+        }
+
+        .pill-card h2 {
+            font-size: 2.2rem;
+            background: linear-gradient(180deg, #ffffff 0%, #ffb3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0;
+            text-shadow: none;
+        }
+
+        .pill-card p {
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+            color: #d4c4c4;
+            text-shadow: none;
+        }
+
+        /* --- THE MAGIC: 90% BLEED BLENDED MEDIA --- */
+        .dominant-media-wrapper {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .dominant-media {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 10%, rgba(0, 0, 0, 0.5) 25%, black 40%, black 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, transparent 10%, rgba(0, 0, 0, 0.5) 25%, black 40%, black 100%);
+        }
+
+        /* Subtle interactive zoom on hover */
+        .bento-card:hover .dominant-media {
+            transform: scale(1.08);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .bento-grid {
+                grid-template-columns: 1fr 1fr;
+                grid-auto-rows: minmax(150px, auto);
+            }
+
+            .card-top-left,
+            .card-alerts,
+            .card-team,
+            .card-hero,
+            .card-analytics {
+                grid-column: span 1;
+                grid-row: span 2;
+            }
+
+            .card-hero {
+                grid-column: span 2;
+            }
+
+            .card-expertise,
+            .card-customers {
+                grid-column: span 1;
+                grid-row: span 1;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bento-card {
+                grid-column: 1 !important;
+                grid-row: auto !important;
+                min-height: 250px;
+            }
+
+            .pill-card {
+                min-height: 120px;
+            }
+
+            .text-container {
+                padding: 1.5rem;
+                height: auto;
+            }
+
+            .bento-card h2 {
+                font-size: 1.6rem;
+            }
+        }
+
+        /* =========================================
+           8. TESTIMONIALS SECTION
+           ========================================= */
+        .testimonial-section {
+            width: 100%;
+            padding: 20px 20px 20px;
+            background: #080A11;
+            position: relative;
+            z-index: 10;
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        @media (max-width: 900px) {
+            .testimonial-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .testimonial-card {
+            padding: 32px;
+            border-radius: 20px;
+            background: linear-gradient(160deg, rgba(8, 9, 13, 0.96) 25%, rgba(60, 5, 5, 0.45) 100%);
+            border: 1px solid rgba(255, 59, 59, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 59, 59, 0.08);
+            border-color: rgba(255, 59, 59, 0.3);
+        }
+
+        /* The quote symbol */
+        .t-quote-icon {
+            display: flex;
+            margin-bottom: 5px;
+        }
+
+        .t-quote-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #FF3B3B;
+            opacity: 0.8;
+        }
+
+        .t-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.75);
+            z-index: 1;
+            flex-grow: 1;
+        }
+
+        .t-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1;
+            margin-top: 10px;
+        }
+
+        .t-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .t-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .t-name {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .t-role {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 2px;
+        }
+
+        .testimonial-fade-out {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 250px;
+            background: linear-gradient(to bottom, rgba(8, 10, 17, 0), #080A11 95%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* =========================================
+           9. PRE-FOOTER SECTION
+           ========================================= */
+        .pre-footer {
+            position: relative;
+            width: 100%;
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #080A11 0%, #0d0402 100%);
+        }
+
+        .glow-core {
+            position: absolute;
+            bottom: -350px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1300px;
+            height: 650px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse,
+                    rgba(255, 240, 180, 0.9) 0%,
+                    rgba(255, 150, 20, 0.7) 20%,
+                    rgba(255, 45, 0, 0.4) 45%,
+                    transparent 70%);
+            filter: blur(55px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #starCanvas {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .pf-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: -30px;
+        }
+
+        .pf-trust-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 24px;
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #b5b5b5;
+            margin-bottom: 35px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .pf-trust-badge .dot {
+            width: 6px;
+            height: 6px;
+            background-color: #ff3c3c;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 60, 60, 0.9);
+        }
+
+        .pf-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 5.5rem;
+            margin: 0;
+            line-height: 1.05;
+            color: #ffffff;
+            font-weight: 500;
+            letter-spacing: -1.5px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .pf-content h2 i {
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .cta-wrapper {
+            margin-top: 50px;
+        }
+
+        .shiny-btn {
+            position: relative;
+            padding: 14px 40px;
+            border-radius: 7px;
+            border: 1px solid rgb(255, 60, 60);
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            text-transform: none;
+            font-weight: 500;
+            letter-spacing: 0px;
+            background: transparent;
+            color: #fff;
+            overflow: hidden;
+            box-shadow: 0 0 0 0 transparent;
+            -webkit-transition: all 0.2s ease-in;
+            -moz-transition: all 0.2s ease-in;
+            transition: all 0.2s ease-in;
+            cursor: pointer;
+        }
+
+        .shiny-btn:hover {
+            background: rgb(255, 60, 60);
+            box-shadow: 0 0 30px 5px rgba(255, 60, 60, 0.6);
+            -webkit-transition: all 0.2s ease-out;
+            -moz-transition: all 0.2s ease-out;
+            transition: all 0.2s ease-out;
+        }
+
+        .shiny-btn:hover::before {
+            -webkit-animation: sh02 0.5s 0s linear;
+            -moz-animation: sh02 0.5s 0s linear;
+            animation: sh02 0.5s 0s linear;
+        }
+
+        .shiny-btn::before {
+            content: '';
+            display: block;
+            width: 0px;
+            height: 86%;
+            position: absolute;
+            top: 7%;
+            left: 0%;
+            opacity: 0;
+            background: #fff;
+            box-shadow: 0 0 50px 30px #fff;
+            -webkit-transform: skewX(-20deg);
+            -moz-transform: skewX(-20deg);
+            -ms-transform: skewX(-20deg);
+            -o-transform: skewX(-20deg);
+            transform: skewX(-20deg);
+        }
+
+        @keyframes sh02 {
+            from {
+                opacity: 0;
+                left: 0%;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+                left: 100%;
+            }
+        }
+
+        .shiny-btn:active {
+            box-shadow: 0 0 0 0 transparent;
+            -webkit-transition: box-shadow 0.2s ease-in;
+            -moz-transition: box-shadow 0.2s ease-in;
+            transition: box-shadow 0.2s ease-in;
+        }
+
+        @media (max-width: 768px) {
+            .pf-content h2 {
+                font-size: 3.5rem;
+            }
+
+            .glow-core {
+                width: 800px;
+                height: 400px;
+                bottom: -250px;
+            }
+        }
+
+        /* =========================================
+           FAQ SECTION STYLES
+           ========================================= */
+        .faq-page-wrapper {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 120px 20px 80px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .faq-page-wrapper h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(48px, 6vw, 76px);
+            line-height: 1.05;
+            font-weight: 500;
+            letter-spacing: -1.5px;
+            margin-bottom: 24px;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .faq-page-wrapper h2 i {
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .faq-page-wrapper h2 .red-text {
+            color: #FF3B3B;
+            font-style: normal;
+        }
+
+        .faq-page-wrapper p {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            color: #8a8a8a;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            max-width: 760px;
+            width: 100%;
+            margin: 40px auto 0;
+            text-align: left;
+        }
+
+        .faq-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: background 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .faq-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .faq-question {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #E2E2E2;
+            font-size: 16px;
+            font-weight: 400;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .faq-question:hover {
+            color: #ffffff;
+        }
+
+        .faq-icon {
+            font-size: 18px;
+            font-weight: 300;
+            color: #A0AAB2;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0 24px;
+            color: #8a8a8a;
+            font-size: 15px;
+            line-height: 1.6;
+            transition: max-height 0.4s ease, padding 0.4s ease, opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 0 24px 20px 24px;
+            opacity: 1;
+        }
+
+        .faq-answer ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        .faq-answer ul li {
+            margin-bottom: 5px;
+        }
+        /* =========================================
+           9. INDUSTRIES ACCORDION SECTION
+           ========================================= */
+        .accordion-section-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 100px 20px 120px; /* added gaps */
+        }
+
+        .accordion-section-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 500;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            margin-bottom: 3.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.3em;
+            color: #ffffff;
+        }
+
+        .accordion-section-title i {
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .accordion-text-red {
+            color: #e63946;
+            font-style: italic;
+            text-shadow: 0 0 15px rgba(230, 57, 70, 0.6);
+        }
+
+        /* Flexbox Accordion Container */
+        .card-accordion {
+            display: flex;
+            gap: 16px;
+            height: 550px;
+            width: 100%;
+        }
+
+        /* =========================================
+           CARD STYLING & SMOOTH ANIMATION
+           ========================================= */
+        .accordion-glass-card {
+            position: relative;
+            flex: 1; /* Starts narrow */
+            border-radius: 30px;
+            overflow: hidden; /* Clips content strictly to the rounded box */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            transition: flex 0.8s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.6s ease;
+            cursor: pointer;
+            background-color: #111;
+        }
+
+        .accordion-glass-card:hover {
+            flex: 4; /* Expands smoothly on hover */
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        /* --- Image Styling --- */
+        .accordion-bg-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            transition: transform 1.2s ease;
+        }
+
+        .accordion-glass-card:hover .accordion-bg-img {
+            transform: scale(1.05); /* Soft zoom inside the card */
+        }
+
+        /* Dynamic Glassmorphism Overlays */
+        .accordion-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            transition: opacity 0.5s ease;
+        }
+
+        /* Gradient shadows inside the cards for readability */
+        .card-agri .accordion-overlay { background: linear-gradient(to bottom, rgba(18, 43, 33, 0) 0%, rgba(18, 43, 33, 0.5) 50%, rgba(10, 25, 20, 0.95) 100%); }
+        .card-ports .accordion-overlay { background: linear-gradient(to bottom, rgba(16, 30, 50, 0) 0%, rgba(16, 30, 50, 0.5) 50%, rgba(10, 18, 30, 0.95) 100%); }
+        .card-infra .accordion-overlay { background: linear-gradient(to bottom, rgba(45, 30, 25, 0) 0%, rgba(45, 30, 25, 0.5) 50%, rgba(25, 15, 12, 0.95) 100%); }
+        .card-env .accordion-overlay { background: linear-gradient(to bottom, rgba(15, 40, 35, 0) 0%, rgba(15, 40, 35, 0.5) 50%, rgba(8, 22, 20, 0.95) 100%); }
+
+        /* =========================================
+           TEXT ALIGNMENT & TWO-LINE FIX
+           ========================================= */
+        .accordion-card-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 2;
+            padding: 30px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            width: 380px;
+            max-width: 100vw;
+        }
+
+        .accordion-card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.4rem, 2vw, 1.8rem);
+            font-weight: 500;
+            line-height: 1.2;
+            margin: 0;
+            white-space: nowrap; /* Prevents unwanted 3rd lines */
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        /* Forces the italicized red word to be on its own line */
+        .accordion-card-title i {
+            display: block;
+            color: #e63946;
+            text-shadow: 0 0 15px rgba(230, 57, 70, 0.6);
+            margin-bottom: 4px;
+        }
+
+        /* --- SMOOTH EXPANSION TRICK --- */
+        .accordion-expandable-wrapper {
+            display: grid;
+            grid-template-rows: 0fr; /* Collapsed state */
+            transition: grid-template-rows 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .accordion-glass-card:hover .accordion-expandable-wrapper {
+            grid-template-rows: 1fr; /* Expands smoothly */
+        }
+
+        .accordion-expandable-inner {
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .accordion-glass-card:hover .accordion-expandable-inner {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.2s;
+        }
+
+        /* Description and Tags */
+        .accordion-card-desc {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+            padding-top: 12px;
+            margin-bottom: 12px;
+            white-space: normal; /* Allows description to wrap normally */
+        }
+
+        .accordion-card-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .accordion-tag {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 900px) {
+            .card-accordion {
+                flex-direction: column;
+                height: 800px;
+            }
+            .accordion-glass-card {
+                flex: 1;
+            }
+            .accordion-card-content {
+                width: 100%;
+            }
+            .accordion-card-title {
+                /* Let title sit on a single line if there is room on mobile */
+                white-space: normal;
+            }
+            .accordion-card-title i {
+                display: inline-block; /* Reverts to single line on vertical stack */
+                margin-bottom: 0;
+                padding-right: 6px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="loader-wrapper">
+        <div id="canvas-container"></div>
+        <div class="ui-layer">
+            <div class="logo-wrapper" id="logo-trigger">
+                <h1 class="brand-text" id="brighten-text">Brighten</h1>
+                <div id="x-target"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content">
+
+        <div class="app-container">
+
+            <div class="hero-bg-wrapper">
+                <img src="./EARTH1.gif" alt="Hero Background">
+            </div>
+
+            <div class="hero-bottom-gradient"></div>
+
+            <header class="header-wrapper reveal-item" style="--delay: 0s;">
+                <nav class="navbar">
+                    <a href="#" class="logo-text">Brighten<span style="color: #FF3B3B;">X</span></a>
+                    <ul class="nav-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#solutions-section">Services</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                    <a href="#signup" class="btn-signup">Sign up</a>
+                </nav>
+            </header>
+
+            <main class="hero-section" id="home">
+
+                <div class="badge reveal-item" style="--delay: 0.1s;">
+                    <span class="glowing-dot"></span>
+                    AI - Powered Spatial Intelligence for Smarter Operations
+                </div>
+
+                <h1 class="reveal-item" style="--delay: 0.2s;"><i>Launch</i> Your<br>Data Into Intelligence</h1>
+
+                <p class="reveal-item" style="--delay: 0.3s;">Monitor, analyze, and visualize real-world operations with AI-powered geospatial analytics<br>
+                    empowering smarter decisions across agriculture, infrastructure, logistics, and beyond.</p>
+
+                <div class="cta-group reveal-item" style="--delay: 0.4s;">
+                    <a href="#start" class="btn-primary">Book a Demo &rarr;</a>
+                    <a href="#explore" class="btn-secondary">Explore Features &rarr;</a>
+                </div>
+
+            </main>
+        </div>
+
+        <section class="logos-section reveal-item" style="--delay: 0.5s;">
+            <div class="marquee-wrapper">
+
+                <div class="marquee-track">
+                    <img src="L2.png" alt="Company Logo 2">
+                    <img src="L3.png" alt="Company Logo 3">
+                    <img src="L4.png" alt="Company Logo 4">
+                    <img src="L5.png" alt="Company Logo 5">
+                </div>
+
+                <div class="marquee-track" aria-hidden="true">
+                    <img src="L2.png" alt="Company Logo 2">
+                    <img src="L3.png" alt="Company Logo 3">
+                    <img src="L4.png" alt="Company Logo 4">
+                    <img src="L5.png" alt="Company Logo 5">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================
+             ANIMATED BENTO GRID SECTION (GlassFlow Style)
+             ========================================= -->
+        <section class="bento-section reveal-item" style="--delay: 0.55s;" id="solutions-section">
+            <div class="bento-header">
+                <div class="bento-eyebrow">
+                    <span class="bento-dot"></span>
+                    Platform Capabilities
+                </div>
+                <h2 class="bento-title">Everything You Need to<br><em>See the World Smarter</em></h2>
+            </div>
+
+            <div class="bento-grid" style="margin-top: 40px; margin-bottom: 20px;">
+                <div class="bento-card card-top-left">
+                    <div class="dominant-media-wrapper">
+                        <img src="./BENTO1.png" alt="Animated Holographic Globe" class="dominant-media">
+                    </div>
+                    <div class="text-container">
+                        <h2><i>Spatial</i> Mapping</h2>
+                        <p>Real-time 2D & 3D geospatial visualizations.</p>
+                    </div>
+                </div>
+
+                <div class="bento-card card-alerts">
+                    <div class="dominant-media-wrapper">
+                        <img src="./B6.png" alt="Animated Floating Data Panels" class="dominant-media">
+                    </div>
+                    <div class="text-container">
+                        <h2><i>Team</i> Sync</h2>
+                        <p>Unified project and workflow management.</p>
+                    </div>
+                </div>
+
+                <div class="bento-card pill-card card-expertise">
+                    <h2><span class="counter" data-target="14">0</span>+</h2>
+                    <p>Years of Expertise</p>
+                </div>
+
+                <div class="bento-card pill-card card-customers">
+                    <h2><span class="counter" data-target="100">0</span>+</h2>
+                    <p>Customers</p>
+                </div>
+
+                <div class="bento-card card-team">
+                    <div class="dominant-media-wrapper">
+                        <img src="./B41.png" alt="Animated Radar Scanner" class="dominant-media">
+                    </div>
+                    <div class="text-container">
+                        <h2><i>Live</i> Alerts</h2>
+                        <p>Instant notifications for critical changes.</p>
+                    </div>
+                </div>
+
+                <div class="bento-card card-hero">
+                    <div class="dominant-media-wrapper">
+                        <img src="./B3.png" alt="Animated AI Neural Sphere" class="dominant-media">
+                    </div>
+                    <div class="text-container">
+                        <h2><i>AI</i> Intelligence</h2>
+                        <p>Turn complex spatial data into actionable insights.</p>
+                    </div>
+                </div>
+
+                <div class="bento-card card-analytics">
+                    <div class="dominant-media-wrapper">
+                        <img src="./B5.png" alt="Animated 3D Cylindrical Data Bars" class="dominant-media">
+                    </div>
+                    <div class="text-container">
+                        <h2><i>Deep</i> Analytics</h2>
+                        <p>Automated reports for smarter operational decisions.</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =========================================
+             INDUSTRIES ACCORDION SECTION
+             ========================================= -->
+        <section class="accordion-section-container reveal-item" style="--delay: 0.4s;">
+            <h2 class="accordion-section-title">
+                <i>Industries</i> Powered by <span class="accordion-text-red">Us</span>
+            </h2>
+            
+            <div class="card-accordion">
+                
+                <div class="accordion-glass-card card-agri">
+                    <img src="https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=100&w=2000&auto=format&fit=crop" alt="Precision Agriculture" class="accordion-bg-img">
+                    <div class="accordion-overlay"></div>
+
+                    <div class="accordion-card-content">
+                        <h3 class="accordion-card-title"><i>Precision</i> Agriculture</h3>
+                        
+                        <div class="accordion-expandable-wrapper">
+                            <div class="accordion-expandable-inner">
+                                <p class="accordion-card-desc">Monitor crop health and field conditions using satellite imagery and geospatial analytics. Enable smarter farming decisions with real-time environmental and soil data insights.</p>
+                                <div class="accordion-card-tags">
+                                    <span class="accordion-tag">Crop Monitoring</span>
+                                    <span class="accordion-tag">GIS Farming</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-glass-card card-ports">
+                    <img src="./A2.png" alt="Smartly Tracked Ports" class="accordion-bg-img">
+                    <div class="accordion-overlay"></div>
+
+                    <div class="accordion-card-content">
+                        <h3 class="accordion-card-title"><i>Smartly</i> Tracked Ports</h3>
+                        
+                        <div class="accordion-expandable-wrapper">
+                            <div class="accordion-expandable-inner">
+                                <p class="accordion-card-desc">Enhance port operations with real-time vessel tracking and geospatial logistics monitoring. Improve efficiency and visibility across maritime traffic and cargo movement.</p>
+                                <div class="accordion-card-tags">
+                                    <span class="accordion-tag">Vessel Tracking</span>
+                                    <span class="accordion-tag">Port Analytics</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-glass-card card-infra">
+                    <img src="./A3.png" alt="Infrastructure" class="accordion-bg-img">
+                    <div class="accordion-overlay"></div>
+
+                    <div class="accordion-card-content">
+                        <h3 class="accordion-card-title"><i>Infrastructure</i> & Projects</h3>
+                        
+                        <div class="accordion-expandable-wrapper">
+                            <div class="accordion-expandable-inner">
+                                <p class="accordion-card-desc">Track construction progress and infrastructure development using satellite monitoring. Analyze spatial data to manage projects, detect changes, and improve planning.</p>
+                                <div class="accordion-card-tags">
+                                    <span class="accordion-tag">Project Monitoring</span>
+                                    <span class="accordion-tag">Spatial Analytics</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-glass-card card-env">
+                    <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?q=100&w=2000&auto=format&fit=crop" alt="Environment" class="accordion-bg-img">
+                    <div class="accordion-overlay"></div>
+
+                    <div class="accordion-card-content">
+                        <h3 class="accordion-card-title"><i>Environmental</i> Monitoring</h3>
+                        
+                        <div class="accordion-expandable-wrapper">
+                            <div class="accordion-expandable-inner">
+                                <p class="accordion-card-desc">Observe environmental changes through earth observation and spatial data analysis. Support conservation and sustainability with satellite-powered insights.</p>
+                                <div class="accordion-card-tags">
+                                    <span class="accordion-tag">Earth Data</span>
+                                    <span class="accordion-tag">Land Monitoring</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================
+             TESTIMONIALS SECTION
+             ========================================= -->
+        <section class="testimonial-section reveal-item" style="--delay: 0.6s;" id="testimonials-section">
+            <div class="bento-header" style="margin-bottom: 60px;">
+                <h2 class="bento-title">Trusted by the<br><em
+                        style="background: none; -webkit-background-clip: unset; background-clip: unset; -webkit-text-fill-color: unset; color: #FF3B3B;">Market
+                        Leaders</em></h2>
+                <p
+                    style="color: rgba(255,255,255,0.45); font-size: 15px; font-family: 'Inter', sans-serif; max-width: 600px; margin: 20px auto 0; line-height: 1.6;">
+                    Real stories from teams who simplified complex spatial workflows, saved hours every week, and
+                    achieved more with effortless visualization and automation.</p>
+            </div>
+
+            <div class="testimonial-grid" style="position: relative;">
+                <!-- Card 1 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"Connect completely changed how we handle daily reports. What took hours now
+                        happens automatically every morning — no manual coding needed."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=1" alt="Emma Collins" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">Emma Collins</span>
+                            <span class="t-role">Project Manager</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"Our sales and marketing tools now sync perfectly — like having an invisible
+                        assistant behind the scenes, keeping everything smooth and effortlessly connected."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=33" alt="Jason Patel" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">Jason Patel</span>
+                            <span class="t-role">Marketing Lead</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"As a developer, I love that I can blend deep AI analysis with custom logic.
+                        It's the perfect balance of out-of-the-box magic and full control."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=11" alt="Michael Torres" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">Michael Torres</span>
+                            <span class="t-role">Software Engineer</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"We connected 12 data feeds in just one day and fully automated onboarding — an
+                        incredible time saver that helps our small, fast-moving team stay efficient and focused."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=44" alt="Hannah Lee" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">Hannah Lee</span>
+                            <span class="t-role">Data Specialist</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"The visual workflow builder is so intuitive that even our non-technical
+                        teammates started creating their own automations."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=5" alt="Sofia Alvarez" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">Sofia Alvarez</span>
+                            <span class="t-role">Operations Manager</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"I used to waste hours transferring data between platforms. Now everything runs
+                        automatically saving time, reducing stress, and boosting productivity."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=12" alt="David Miller" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">David Miller</span>
+                            <span class="t-role">Customer Success Lead</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 7 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"We automated our client updates and billing notifications in a weekend. It's
+                        reliable, fast, and remarkably easy to scale."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=8" alt="Laura Kim" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">Laura Kim</span>
+                            <span class="t-role">Product Owner</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 8 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"Finally, a platform that scales effortlessly with our business from a single
+                        workflow to dozens. It stays smooth, flexible, and reliable as we grow."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=47" alt="Amina Yusuf" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">Amina Yusuf</span>
+                            <span class="t-role">Tech Startup Founder</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 9 -->
+                <div class="testimonial-card">
+                    <div class="t-quote-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.995 2.151c-2.433.917-3.995 3.638-3.995 5.849h4v10h-10z" />
+                        </svg>
+                    </div>
+                    <div class="t-text">"The dashboard insights gave us the clarity we needed to optimize operations
+                        globally. A true game-changer."</div>
+                    <div class="t-author">
+                        <img src="https://i.pravatar.cc/150?img=60" alt="Marcus Johnson" class="t-avatar">
+                        <div class="t-info">
+                            <span class="t-name">Marcus Johnson</span>
+                            <span class="t-role">Director of Operations</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fade out overlay at the bottom -->
+                <div class="testimonial-fade-out"></div>
+            </div>
+        </section>
+
+        <section class="pre-footer reveal-item" style="--delay: 0.6s;">
+            <div class="glow-core"></div>
+            <canvas id="starCanvas"></canvas>
+
+            <div class="pf-content">
+                <div class="pf-trust-badge">
+                    <span class="dot"></span>
+                    AI - Powered Spatial Intelligence for Smarter Operations
+                </div>
+                <h2 style="font-style: normal; color: white;"><i>Unlock</i> Your<br>Data's Hidden Potential</h2>
+
+                <div class="cta-wrapper">
+                    <button class="shiny-btn">Talk to an Expert</button>
+                </div>
+            </div>
+        </section>
+
+        <script>
+            const pfCanvas = document.getElementById('starCanvas');
+            const pfCtx = pfCanvas.getContext('2d');
+            let pfWidth, pfHeight;
+            let pfStars = [];
+
+            function resizePfCanvas() {
+                pfWidth = pfCanvas.width = window.innerWidth;
+                pfHeight = pfCanvas.height = document.querySelector('.pre-footer').clientHeight;
+            }
+            window.addEventListener('resize', resizePfCanvas);
+            resizePfCanvas();
+
+            class PfStar {
+                constructor() {
+                    this.reset(true);
+                }
+
+                reset(initial = false) {
+                    const centerOffset = (Math.random() - 0.5) * 900;
+                    this.x = (pfWidth / 2) + centerOffset;
+                    this.y = initial ? pfHeight - (Math.random() * 400) : pfHeight + 10;
+
+                    this.size = Math.random() * 1.8 + 0.8;
+                    this.speedY = Math.random() * -0.4 - 0.1;
+                    this.speedX = (centerOffset > 0 ? Math.random() : -Math.random()) * 0.1;
+
+                    const distanceFromCenter = Math.abs(centerOffset);
+                    this.maxOpacity = Math.max(0.05, 0.8 - (distanceFromCenter / 500));
+                    this.opacity = initial ? Math.random() * this.maxOpacity : 0;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.opacity < this.maxOpacity && this.y > pfHeight - 100) {
+                        this.opacity += 0.005;
+                    }
+                    else if (this.y < pfHeight / 1.3) {
+                        this.opacity -= 0.01;
+                    }
+
+                    if (this.opacity <= 0 && this.y < pfHeight - 50) {
+                        this.reset();
+                    }
+                }
+
+                draw() {
+                    if (this.opacity <= 0) return;
+
+                    pfCtx.fillStyle = `rgba(255, 200, 150, ${this.opacity})`;
+                    pfCtx.fillRect(this.x, this.y, this.size, this.size);
+                }
+            }
+
+            function initPfStars() {
+                pfStars = [];
+                for (let i = 0; i < 75; i++) {
+                    pfStars.push(new PfStar());
+                }
+            }
+
+            function animatePf() {
+                pfCtx.clearRect(0, 0, pfWidth, pfHeight);
+                pfStars.forEach(s => {
+                    s.update();
+                    s.draw();
+                });
+                requestAnimationFrame(animatePf);
+            }
+
+            initPfStars();
+            animatePf();
+        </script>
+
+        <!-- FAQ SECTION ADDED BEFORE FOOTER -->
+        <section id="faq-section" class="faq-page-wrapper reveal-item" style="--delay: 0.1s;">
+            <div class="faq-header-content">
+                <h2><i>Frequently Asked</i><br><span class="red-text">Questions</span></h2>
+                <p>If you can't find an answer here, check out the <strong>community forum</strong>, reach out<br>on <strong>Twitter</strong>, or write to <strong>support@brightenx.co.in</strong>.</p>
+            </div>
+
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <div class="faq-question">What is an AI-powered spatial data analytics platform? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">An AI-powered spatial data analytics platform uses <strong>Artificial
+                            Intelligence, satellite data, GIS technology, and advanced analytics</strong> to analyze
+                        geographic and operational data. The platform converts complex spatial information into
+                        <strong>interactive maps, visual dashboards, alerts, and actionable insights</strong> that
+                        help organizations make faster and more accurate decisions.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">How does your platform use satellite and geospatial data? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">Our platform integrates <strong>satellite imagery, geospatial datasets,
+                            and field data</strong> to provide real-time monitoring and analysis. Using AI models,
+                        the system detects <strong>changes, patterns, and anomalies in spatial
+                            environments</strong>, helping businesses track infrastructure, agriculture conditions,
+                        environmental changes, and logistics operations.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">What industries benefit from spatial data analytics? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">Our AI-driven spatial analytics platform supports multiple industries,
+                        including:
+                        <ul>
+                            <li><strong>Agriculture</strong> – crop monitoring, soil and environmental analysis</li>
+                            <li><strong>Ports and logistics</strong> – vessel movement tracking and operational
+                                monitoring</li>
+                            <li><strong>Infrastructure and construction</strong> – project progress tracking and
+                                site monitoring</li>
+                            <li><strong>Environmental monitoring</strong> – land use and environmental change
+                                detection</li>
+                            <li><strong>Smart cities and government operations</strong></li>
+                        </ul>
+                        Any industry that relies on geospatial data, real-time monitoring, and operational
+                        intelligence can benefit from our platform.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">What are real-time spatial visualizations? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">Real-time spatial visualization displays data through
+                        <strong>interactive maps, 2D and 3D geographic models, and live dashboards</strong>. These
+                        visualizations allow users to monitor locations, track assets, analyze geographic trends,
+                        and understand complex spatial data in an intuitive way.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">How do AI-based alerts work in your platform? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">The platform continuously analyzes incoming spatial and operational data
+                        using <strong>AI algorithms and automated monitoring systems</strong>. When significant
+                        changes or risks are detected, the system sends <strong>instant alerts and
+                            notifications</strong>, allowing users to respond quickly and reduce operational risks.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">How does the platform help improve decision-making? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">By combining <strong>AI-driven data analysis, satellite monitoring,
+                            geospatial visualization, and automated reports</strong>, the platform provides
+                        organizations with reliable insights. Decision-makers can quickly understand trends, detect
+                        issues, and take data-driven actions to improve operational efficiency.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Can the platform integrate with GIS and data systems? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">Yes. The platform supports integration with <strong>GIS systems,
+                            satellite data providers, IoT sensors, operational databases, and enterprise
+                            software</strong>. This allows organizations to consolidate multiple data sources into
+                        one centralized spatial intelligence platform.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">What reports and analytics does the platform provide? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">The platform generates <strong>automated reports, analytics dashboards,
+                            and performance insights</strong> based on spatial and operational data. These reports
+                        help organizations monitor projects, infrastructure, environmental conditions, and
+                        operational performance with clear and accurate information.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Is the platform scalable for different organizations? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">Yes. The platform is designed to be <strong>scalable and
+                            customizable</strong> for organizations of different sizes. Whether managing large
+                        infrastructure projects, agricultural monitoring programs, or port operations, the system
+                        can adapt to specific workflows and analytical requirements.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Why choose an AI spatial intelligence platform? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-answer">AI spatial intelligence platforms enable organizations to:
+                        <ul>
+                            <li>Monitor operations in <strong>real time</strong></li>
+                            <li>Detect risks and changes early</li>
+                            <li>Visualize complex spatial data easily</li>
+                            <li>Improve operational efficiency</li>
+                            <li>Make <strong>faster and more accurate data-driven decisions</strong></li>
+                        </ul>
+                        By combining space technology, AI analytics, and geospatial visualization, the platform
+                        provides a powerful solution for modern data-driven organizations.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is an AI-powered spatial data analytics platform?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "An AI-powered spatial data analytics platform uses Artificial Intelligence, satellite data, GIS technology, and advanced analytics to analyze geographic and operational data."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does your platform use satellite and geospatial data?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Our platform integrates satellite imagery, geospatial datasets, and field data to provide real-time monitoring and analysis. Using AI models, the system detects changes, patterns, and anomalies in spatial environments."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What industries benefit from spatial data analytics?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Agriculture, Ports and logistics, Infrastructure and construction, Environmental monitoring, Smart cities and government operations."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What are real-time spatial visualizations?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Real-time spatial visualization displays data through interactive maps, 2D and 3D geographic models, and live dashboards."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do AI-based alerts work in your platform?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The platform continuously analyzes incoming spatial and operational data using AI algorithms and automated monitoring systems. When significant changes or risks are detected, the system sends instant alerts and notifications."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does the platform help improve decision-making?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "By combining AI-driven data analysis, satellite monitoring, geospatial visualization, and automated reports, the platform provides organizations with reliable insights."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can the platform integrate with GIS and data systems?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. The platform supports integration with GIS systems, satellite data providers, IoT sensors, operational databases, and enterprise software."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What reports and analytics does the platform provide?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The platform generates automated reports, analytics dashboards, and performance insights based on spatial and operational data."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is the platform scalable for different organizations?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. The platform is designed to be scalable and customizable for organizations of different sizes."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why choose an AI spatial intelligence platform?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "AI spatial intelligence platforms enable organizations to monitor operations in real time, detect risks early, visualize complex spatial data, and make faster, more accurate decisions."
+              }
+            }
+          ]
+        }
+        </script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const faqItems = document.querySelectorAll('.faq-item');
+                faqItems.forEach(item => {
+                    const question = item.querySelector('.faq-question');
+                    question.addEventListener('click', () => {
+                        const isActive = item.classList.contains('active');
+                        // Close all other
+                        faqItems.forEach(i => {
+                            i.classList.remove('active');
+                            i.querySelector('.faq-answer').style.maxHeight = null;
+                        });
+                        // Toggle current
+                        if (!isActive) {
+                            item.classList.add('active');
+                            const answer = item.querySelector('.faq-answer');
+                            answer.style.maxHeight = answer.scrollHeight + 40 + "px"; // padding offset
+                        }
+                    });
+                });
+            });
+        </script>
+
+        <footer class="site-footer reveal-item" style="--delay: 0.6s;">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="#" class="footer-logo">Brighten<span>X</span></a>
+                    <div class="social-icons-container">
+                        <a href="#" class="social-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                            </svg>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+                            </svg>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z" />
+                            </svg>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <!-- Adjusted X SVG -->
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                            </svg>
+                        </a>
+                    </div>
+                    <p class="footer-copyright">Copyright &copy; 2026 BrightenX. All Rights Reserved</p>
+                </div>
+
+                <div class="footer-links-container">
+                    <div class="footer-column">
+                        <div class="footer-column-title">Solutions</div>
+                        <a href="#solutions-section">Overview</a>
+                        <a href="#solutions-section">Analytics</a>
+                        <a href="#solutions-section">Alerts</a>
+                        <a href="#solutions-section">Maps</a>
+                        <a href="#solutions-section">Reports</a>
+                        <a href="#solutions-section">Management</a>
+                    </div>
+
+                    <div class="footer-column">
+                        <div class="footer-column-title">Product</div>
+                        <a href="#product-section">Agriculture</a>
+                        <a href="#product-section">Ports</a>
+                        <a href="#product-section">Infrastructure</a>
+                        <a href="#product-section">Environment</a>
+                        <a href="#product-section">Logistics</a>
+                        <a href="#product-section">Enterprise</a>
+                    </div>
+
+                    <div class="footer-column">
+                        <div class="footer-column-title">Resources</div>
+                        <a href="#resources-section">Help Centre</a>
+                        <a href="#resources-section">T&amp;Cs</a>
+                        <a href="#resources-section">Privacy Policy</a>
+                        <a href="#faq-section">FAQs</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom-text-wrapper">
+                <img src="./unnamed-removebg-preview.png" alt="BrightenX Logo"
+                    style="width: 100%; max-width: 1000px; height: auto; opacity: 0.8; pointer-events: none; margin-bottom: -10px;">
+            </div>
+        </footer>
+
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x000000, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 150);
+        camera.position.z = 18;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const composer = new EffectComposer(renderer);
+        const renderPass = new RenderPass(scene, camera);
+        composer.addPass(renderPass);
+
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 2.0, 0.6, 0.85);
+        bloomPass.threshold = 0.0;
+        bloomPass.strength = 1.5;
+        bloomPass.radius = 0.8;
+        composer.addPass(bloomPass);
+
+        const starsGeometry = new THREE.BufferGeometry();
+        const starsCount = 1500;
+        const starPos = new Float32Array(starsCount * 3);
+        for (let i = 0; i < starsCount * 3; i++) {
+            starPos[i] = (Math.random() - 0.5) * 100;
+        }
+        starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.05, transparent: true, opacity: 0.6 });
+        const starField = new THREE.Points(starsGeometry, starsMaterial);
+        scene.add(starField);
+
+        const particleCount = 10000;
+        const particleGroup = new THREE.Group();
+        scene.add(particleGroup);
+
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        const particleData = [];
+        const xSize = 1.25;
+        const xThickness = 0.25;
+
+        const colorDeepRed = new THREE.Color(0xff1100);
+        const colorLightRed = new THREE.Color(0xff4d4d);
+        const colorSolarYellow = new THREE.Color(0xffd84d);
+        const colorWhite = new THREE.Color(0xffffff);
+
+        for (let i = 0; i < particleCount; i++) {
+            let tx, ty, tz;
+            let isValid = false;
+            while (!isValid) {
+                tx = (Math.random() - 0.5) * xSize * 2;
+                ty = (Math.random() - 0.5) * xSize * 2;
+                tz = (Math.random() - 0.5) * xThickness * 2;
+
+                let distToLine1 = Math.abs(tx - ty) / 1.414;
+                let distToLine2 = Math.abs(tx + ty) / 1.414;
+                if (distToLine1 < xThickness || distToLine2 < xThickness) {
+                    isValid = true;
+                }
+            }
+
+            let pColor = new THREE.Color();
+            let colorMix = Math.random();
+
+            if (colorMix < 0.25) {
+                pColor.lerpColors(colorDeepRed, colorLightRed, colorMix * 4);
+            } else if (colorMix < 0.6) {
+                pColor.lerpColors(colorLightRed, colorSolarYellow, (colorMix - 0.25) * 2.85);
+            } else {
+                pColor.lerpColors(colorSolarYellow, colorWhite, (colorMix - 0.6) * 2.5);
+            }
+
+            particleData.push({
+                target: new THREE.Vector3(tx, ty, tz),
+                radius: Math.random() * 30 + 2,
+                angle: Math.random() * Math.PI * 2,
+                speed: (Math.random() - 0.5) * 4,
+                yOffset: (Math.random() - 0.5) * 15,
+                coreOffset: new THREE.Vector3((Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5),
+                baseR: pColor.r, baseG: pColor.g, baseB: pColor.b
+            });
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        function createGlowTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64; canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            gradient.addColorStop(0, 'rgba(255,255,255,1)');
+            gradient.addColorStop(0.2, 'rgba(255,255,255,0.8)');
+            gradient.addColorStop(0.5, 'rgba(255,255,255,0.2)');
+            gradient.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 64, 64);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        const material = new THREE.PointsMaterial({
+            size: 0.15,
+            map: createGlowTexture(),
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            depthWrite: false
+        });
+
+        const points = new THREE.Points(geometry, material);
+        particleGroup.add(points);
+
+        let targetOffsetX = 0;
+        let targetOffsetY = 0;
+
+        function updateXTargetPosition() {
+            const targetDiv = document.getElementById('x-target');
+            if (!targetDiv) return;
+            const rect = targetDiv.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const ndcX = (centerX / window.innerWidth) * 2 - 1;
+            const ndcY = -(centerY / window.innerHeight) * 2 + 1;
+
+            const vector = new THREE.Vector3(ndcX, ndcY, 0.5);
+            vector.unproject(camera);
+            vector.sub(camera.position).normalize();
+            const distance = -camera.position.z / vector.z;
+            const pos = camera.position.clone().add(vector.multiplyScalar(distance));
+
+            targetOffsetX = pos.x;
+            targetOffsetY = pos.y;
+        }
+
+        let mouseX = 0; let mouseY = 0;
+        let isHovering = false;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        const logoTrigger = document.getElementById('logo-trigger');
+        const textElement = document.getElementById('brighten-text');
+
+        logoTrigger.addEventListener('mouseenter', () => {
+            isHovering = true;
+            if (clock.getElapsedTime() > 3.5) textElement.classList.add('glow-active');
+        });
+        logoTrigger.addEventListener('mouseleave', () => {
+            isHovering = true;
+            textElement.classList.remove('glow-active');
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+            updateXTargetPosition();
+        });
+
+        const clock = new THREE.Clock();
+        function easeInOutExpo(x) {
+            return x === 0 ? 0 : x === 1 ? 1 : x < 0.5 ? Math.pow(2, 20 * x - 10) / 2 : (2 - Math.pow(2, -20 * x + 10)) / 2;
+        }
+
+        setTimeout(updateXTargetPosition, 100);
+
+        let animationFrameId;
+
+        function animate() {
+            animationFrameId = requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+
+            let phaseProgress = 0;
+            let isAssembling = false;
+            let introAlpha = Math.min(1.0, elapsed / 0.5);
+
+            if (elapsed > 2.0) {
+                isAssembling = true;
+                phaseProgress = Math.max(0, Math.min(1, (elapsed - 2.0) / 1.5));
+            }
+
+            let easedProgress = easeInOutExpo(phaseProgress);
+
+            if (elapsed > 3.0 && textElement.style.opacity !== "1") {
+                textElement.style.opacity = "1";
+                textElement.style.transform = "translateY(0px)";
+            }
+
+            camera.position.x = Math.sin(elapsed * 0.1) * 2;
+            camera.position.y = Math.cos(elapsed * 0.1) * 1;
+            camera.lookAt(0, 0, 0);
+
+            starField.rotation.y = elapsed * 0.02;
+            starField.rotation.x = elapsed * 0.01;
+
+            const posArray = geometry.attributes.position.array;
+            const colArray = geometry.attributes.color.array;
+
+            let streakActive = false;
+            let streakX = -10;
+            if (elapsed > 4.0) {
+                let streakCycle = (elapsed - 4.0) % 6.0;
+                if (streakCycle < 2.0) {
+                    streakActive = true;
+                    streakX = -5 + (streakCycle / 2.0) * 10;
+                }
+            }
+
+            for (let i = 0; i < particleCount; i++) {
+                let i3 = i * 3;
+                let data = particleData[i];
+                let currentX, currentY, currentZ;
+
+                if (!isAssembling) {
+                    let burstFactor = Math.min(1, elapsed / 2.0);
+                    let currentAngle = data.angle + elapsed * data.speed * (1.5 - burstFactor);
+                    let spiralRadius = data.radius * Math.pow(burstFactor, 2);
+
+                    currentX = data.coreOffset.x + Math.cos(currentAngle) * spiralRadius;
+                    currentY = data.coreOffset.y + data.yOffset * burstFactor;
+                    currentZ = data.coreOffset.z + Math.sin(currentAngle) * spiralRadius;
+                } else {
+                    let currentAngle = data.angle + elapsed * data.speed * 0.5;
+                    let spiralRadius = data.radius;
+
+                    let sx = Math.cos(currentAngle) * spiralRadius;
+                    let sy = data.yOffset;
+                    let sz = Math.sin(currentAngle) * spiralRadius;
+
+                    let floatY = Math.sin(elapsed * 2 + i) * 0.08;
+                    let tx = data.target.x;
+                    let ty = data.target.y + floatY;
+                    let tz = data.target.z;
+
+                    currentX = sx + (tx - sx) * easedProgress;
+                    currentY = sy + (ty - sy) * easedProgress;
+                    currentZ = sz + (tz - sz) * easedProgress;
+                }
+
+                posArray[i3] = currentX;
+                posArray[i3 + 1] = currentY;
+                posArray[i3 + 2] = currentZ;
+
+                let intensity = 1.0;
+                if (elapsed < 1.0) intensity = 1.0 + Math.sin(elapsed * 10) * 0.5;
+
+                if (streakActive && isAssembling) {
+                    let distToStreak = Math.abs(currentX - streakX);
+                    if (distToStreak < 1.0) {
+                        intensity = 1.0 + (1.0 - distToStreak) * 5.0;
+                    }
+                }
+
+                colArray[i3] = data.baseR * introAlpha * intensity;
+                colArray[i3 + 1] = data.baseG * introAlpha * intensity;
+                colArray[i3 + 2] = data.baseB * introAlpha * intensity;
+            }
+
+            geometry.attributes.position.needsUpdate = true;
+            geometry.attributes.color.needsUpdate = true;
+
+            if (elapsed > 2.0) {
+                let alignmentBlend = Math.min(1, (elapsed - 2.0) / 1.5);
+                particleGroup.position.x += (targetOffsetX * alignmentBlend - particleGroup.position.x) * 0.05;
+                particleGroup.position.y += (targetOffsetY * alignmentBlend - particleGroup.position.y) * 0.05;
+            }
+
+            if (elapsed > 3.5) {
+                particleGroup.rotation.y += (mouseX * 0.4 - particleGroup.rotation.y) * 0.05;
+                particleGroup.rotation.x += (-mouseY * 0.4 - particleGroup.rotation.x) * 0.05;
+            }
+
+            let targetGlow;
+            if (elapsed < 0.8) targetGlow = 0.8;
+            else if (elapsed < 2.0) targetGlow = 0.4;
+            else targetGlow = elapsed > 3.5 ? (isHovering ? 1.0 : 0.4) : 0.6;
+
+            bloomPass.strength += (targetGlow - bloomPass.strength) * 0.05;
+
+            composer.render();
+        }
+
+        animate();
+
+        setTimeout(() => {
+            const loader = document.getElementById('loader-wrapper');
+            const mainContent = document.getElementById('main-content');
+
+            loader.style.opacity = '0';
+
+            setTimeout(() => {
+                loader.style.display = 'none';
+                cancelAnimationFrame(animationFrameId);
+                geometry.dispose();
+                material.dispose();
+                renderer.dispose();
+
+                // 0.5-Second Gap, then trigger the Blur Reveal sequence
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    document.body.style.overflowY = 'auto'; // Restores scrolling
+
+                    // Triggers the text/elements CSS blur transition
+                    setTimeout(() => {
+                        mainContent.classList.add('revealed');
+                        if (typeof window.initCounters === 'function') {
+                            window.initCounters();
+                        }
+                    }, 50);
+
+                }, 500);
+
+            }, 1500);
+
+        }, 6000);
+
+    </script>
+        <script>
+            window.initCounters = function() {
+                const counters = document.querySelectorAll('.counter');
+                const easeOutExpo = t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const el = entry.target;
+                            const target = parseInt(el.getAttribute('data-target'));
+                            let start = null;
+                            const step = timestamp => {
+                                if (!start) start = timestamp;
+                                const progress = Math.min((timestamp - start) / 2000, 1);
+                                el.innerText = Math.floor(target * easeOutExpo(progress));
+                                if (progress < 1) window.requestAnimationFrame(step);
+                                else el.innerText = target;
+                            };
+                            window.requestAnimationFrame(step);
+                            obs.unobserve(el);
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                counters.forEach(c => observer.observe(c));
+            };
+        </script>
+</body>
+
+</html>

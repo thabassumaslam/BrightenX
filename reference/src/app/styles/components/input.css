@@ -1,0 +1,103 @@
+/* ================== Input utilities ================== */
+.input-regular {
+  background-color: var(--control-bg);
+  color: var(--control-fg);
+  border-radius: var(--radius-sm);
+  padding: var(--unit-x2) var(--unit-x3);
+  height: 36px;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-3);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-3);
+  position: relative;
+  border: 1px solid var(--control-border);
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+
+/* Active state class for programmatic use */
+.input-active {
+  border-color: var(--control-border-focus);
+}
+
+.input-border-regular {
+  border: 1px solid var(--control-border);
+}
+
+/* Error state */
+.input-border-error {
+  border-color: var(--control-border-error);
+}
+
+/* ==== Input Utilities ==== */
+.input-gradient-active {
+  border-radius: 6px;
+  border: 1px solid var(--color-background-primary);
+  background: var(--card-bg-elevated);
+  box-shadow: var(--card-shadow);
+  position: relative;
+}
+
+.input-gradient-active:before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 6px;
+  padding: 1px;
+  background: var(--card-active-glow);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Active/Focused state */
+.input-regular:focus-visible,
+.input-regular:focus {
+  outline: none;
+  border-color: var(--control-border-focus);
+}
+
+/* Error state takes precedence over focus state */
+.input-regular.input-border-error:focus-visible,
+.input-regular.input-border-error:focus {
+  border-color: var(--control-border-error);
+}
+
+/* Placeholder styling */
+.input-regular::placeholder {
+  color: var(--control-fg-placeholder);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-3);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-3);
+}
+
+/* Disabled state */
+.input-regular:disabled {
+  background-color: var(--control-bg-disabled);
+  color: var(--control-fg-disabled);
+  border-color: var(--control-border-disabled);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Disabled placeholder styling */
+.input-regular:disabled::placeholder {
+  color: var(--control-fg-disabled);
+}
+
+.input-description-error {
+  color: var(--color-foreground-critical);
+}
+
+/* Input Label Styles */
+.input-label {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-3);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body-3);
+  color: var(--control-fg-placeholder);
+  margin-bottom: var(--unit-x1);
+}

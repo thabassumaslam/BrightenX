@@ -1,0 +1,175 @@
+@layer components {
+  /* Table container */
+  .table-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--table-gap);
+  }
+
+  /* Table header */
+  .table-header {
+    background-color: var(--table-header-bg);
+    border-radius: var(--table-radius);
+    padding: var(--table-padding);
+  }
+
+  .table-header-row {
+    display: grid !important;
+    grid-template-columns: 2fr 2fr 1fr 0.5fr; /* Fallback for 4 columns */
+    gap: var(--table-gap);
+    align-items: center;
+    color: var(--table-fg);
+  }
+
+  .table-header-cell {
+    color: var(--table-fg);
+    font-size: var(--font-size-body-3);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body-3);
+  }
+
+  .table-header-cell:last-child {
+    text-align: right;
+  }
+
+  /* Table body */
+  .table-body {
+    background-color: var(--table-body-bg);
+    border-radius: var(--table-radius);
+    display: flex;
+    flex-direction: column;
+    gap: var(--table-gap-sm);
+  }
+
+  .table-row {
+    display: grid !important;
+    background-color: var(--table-row-bg);
+    color: var(--table-fg);
+    grid-template-columns: 2fr 2fr 1fr 0.5fr; /* Fallback for 4 columns */
+    gap: var(--table-gap);
+    align-items: center;
+    padding: var(--table-padding);
+    border-radius: var(--table-row-radius);
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .table-row:hover {
+    background-color: var(--table-row-bg-hover);
+  }
+
+  .table-cell {
+    color: var(--table-fg);
+    font-size: var(--font-size-body-2);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body-2);
+  }
+
+  .table-cell:last-child {
+    text-align: right;
+  }
+
+  /* Notifications table specific cell constraints */
+  .notifications-table-row .table-cell:nth-child(3) {
+    /* Title column - prevent excessive expansion */
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .notifications-table-row .table-cell:last-child {
+    /* Actions column - fixed width, always reserve space for both buttons */
+    width: 120px;
+    min-width: 120px;
+    max-width: 120px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .table-cell-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: var(--unit-x8);
+    color: var(--table-fg-muted);
+    font-style: italic;
+  }
+
+  /* Responsive design for desktop and tablet only */
+  @media (max-width: 1024px) {
+    /* Tablet layout */
+    .table-header-row,
+    .table-row {
+      grid-template-columns: 1.5fr 1.5fr 1fr 0.5fr;
+      gap: var(--table-gap-sm);
+    }
+
+    .table-header-cell,
+    .table-cell {
+      font-size: var(--font-size-body-3);
+    }
+  }
+
+  @media (max-width: 768px) {
+    /* Hide table on mobile - will use separate mobile component */
+    .table-container {
+      display: none;
+    }
+  }
+
+  /* Notifications table specific responsive grid */
+  .notifications-table-row {
+    display: grid !important;
+    grid-template-columns: 40px 100px minmax(150px, 1fr) 0 0 80px 120px;
+    gap: var(--table-gap);
+    align-items: center;
+  }
+
+  /* Hide columns on smaller screens but keep them in grid flow */
+  .notifications-table-row .table-header-cell:nth-child(4),
+  .notifications-table-row .table-cell:nth-child(4) {
+    visibility: hidden;
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .notifications-table-row .table-header-cell:nth-child(5),
+  .notifications-table-row .table-cell:nth-child(5) {
+    visibility: hidden;
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .notifications-table-row {
+      grid-template-columns: 40px 100px minmax(200px, 1fr) 150px 0 80px 120px;
+    }
+
+    .notifications-table-row .table-header-cell:nth-child(4),
+    .notifications-table-row .table-cell:nth-child(4) {
+      visibility: visible;
+      width: auto;
+      min-width: 0;
+      padding: inherit;
+      overflow: visible;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .notifications-table-row {
+      grid-template-columns: 40px 100px minmax(200px, 1fr) 150px 180px 80px 120px;
+    }
+
+    .notifications-table-row .table-header-cell:nth-child(5),
+    .notifications-table-row .table-cell:nth-child(5) {
+      visibility: visible;
+      width: auto;
+      min-width: 0;
+      padding: inherit;
+      overflow: visible;
+    }
+  }
+}

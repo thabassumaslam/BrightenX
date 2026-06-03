@@ -1,0 +1,159 @@
+/* ================== Button Utilities ================== */
+/* Consolidated button variants (primary, secondary, tertiary, destructive, etc.) are now in button.tsx CVA. */
+
+/* ================== Action Icon Utilities ================== */
+.action-icon {
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+/* Default state - use theme colors */
+.action-icon--default {
+  color: var(--icon-color-default);
+}
+
+/* Active state - use primary color */
+.action-icon--active {
+  color: var(--icon-color-active);
+}
+
+/* Disabled state - use disabled color */
+.action-icon--disabled {
+  color: var(--icon-color-disabled);
+  opacity: 0.5;
+}
+
+/* Action button specific styles */
+.btn-action {
+  transition: all var(--duration-fast) var(--easing-standard);
+}
+
+.btn-action:hover .action-icon {
+  color: var(--icon-color-hover);
+}
+
+.btn-action:active .action-icon {
+  color: var(--icon-color-active);
+}
+
+.btn-action:disabled .action-icon {
+  color: var(--icon-color-disabled);
+  opacity: 0.5;
+}
+
+.btn-card {
+  /* Layout & Spacing */
+  display: flex;
+  align-items: center;
+  padding: var(--button-card-padding-y) var(--button-card-padding-x);
+  border-radius: var(--button-card-border-radius);
+  gap: var(--button-card-gap);
+  height: var(--button-card-height);
+  min-width: var(--button-card-min-width);
+
+  /* Background - Dark gradient matching Figma design */
+  background: linear-gradient(180deg, var(--button-card-bg-gradient-start) 0%, var(--button-card-bg-gradient-end) 100%);
+
+  /* Border - matching Figma design */
+  border: var(--button-card-border);
+
+  /* Shadow - matching Figma shadow */
+  box-shadow: var(--button-card-shadow);
+
+  /* Typography - Title 6 from Figma */
+  font-family: var(--button-card-font-family);
+  font-size: var(--button-card-font-size);
+  font-weight: var(--button-card-font-weight);
+  line-height: var(--button-card-line-height);
+  letter-spacing: var(--button-card-letter-spacing);
+
+  /* Text color - white from Figma */
+  color: var(--button-card-text);
+
+  /* Transitions */
+  transition: all var(--duration-fast) var(--easing-standard);
+}
+
+.btn-card:hover {
+  background: linear-gradient(180deg, var(--button-card-bg-gradient-start) 0%, var(--button-card-bg-gradient-end) 100%);
+  opacity: 0.9;
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.btn-card:active {
+  background: linear-gradient(180deg, var(--button-card-bg-gradient-end) 0%, var(--button-card-bg-gradient-end) 100%);
+  box-shadow: var(--shadow-raised);
+}
+
+.btn-card:disabled {
+  background: linear-gradient(180deg, var(--btn-bg-disabled) 0%, var(--btn-bg-disabled-faded) 100%);
+  color: var(--btn-fg-disabled);
+  border-color: var(--btn-border-disabled);
+  opacity: 0.6;
+}
+
+.btn-card-secondary {
+  /* Layout & Spacing */
+  display: flex;
+  align-items: center;
+  padding: var(--button-card-secondary-padding-y) var(--button-card-secondary-padding-x);
+  border-radius: var(--button-card-secondary-border-radius);
+  gap: var(--button-card-secondary-gap);
+  height: var(--button-card-secondary-height);
+  min-width: var(--button-card-secondary-min-width);
+
+  /* Background - Dark gradient matching Figma design */
+  background: linear-gradient(
+    180deg,
+    var(--button-card-secondary-bg-gradient-start) 0%,
+    var(--button-card-secondary-bg-gradient-end) 100%
+  );
+
+  /* Border - Blue border matching Figma design */
+  border: var(--button-card-secondary-border);
+
+  /* Shadow - matching Figma shadow */
+  box-shadow: var(--button-card-secondary-shadow);
+
+  /* Typography - Title 6 from Figma */
+  font-family: var(--button-card-secondary-font-family);
+  font-size: var(--button-card-secondary-font-size);
+  font-weight: var(--button-card-secondary-font-weight);
+  line-height: var(--button-card-secondary-line-height);
+  letter-spacing: var(--button-card-secondary-letter-spacing);
+
+  /* Text color - white from Figma */
+  color: var(--button-card-secondary-text);
+
+  /* Transitions */
+  transition: all var(--duration-fast) var(--easing-standard);
+}
+
+.btn-card-secondary:hover {
+  background: linear-gradient(
+    180deg,
+    var(--button-card-secondary-bg-gradient-start) 0%,
+    var(--button-card-secondary-bg-gradient-end) 100%
+  );
+  opacity: 0.9;
+}
+
+.btn-card-secondary:active {
+  background: linear-gradient(
+    180deg,
+    var(--button-card-secondary-bg-gradient-end) 0%,
+    var(--button-card-secondary-bg-gradient-end) 100%
+  );
+  box-shadow: var(--shadow-raised);
+}
+
+.btn-card-secondary:disabled {
+  background: linear-gradient(180deg, var(--btn-bg-disabled) 0%, var(--btn-bg-disabled-faded) 100%);
+  color: var(--btn-fg-disabled);
+  border-color: var(--btn-border-disabled);
+  opacity: 0.6;
+}
+
+.btn-home-lg {
+  width: 248px;
+  height: 100px;
+}
